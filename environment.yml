@@ -1,4 +1,4 @@
-name: gwas_ml_pipeline
+name: gwas_exml
 channels:
   - conda-forge
   - bioconda

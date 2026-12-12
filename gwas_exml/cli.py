@@ -1,4 +1,4 @@
-"""Unified command line interface: `gwas-ml-pipeline`."""
+"""Unified command line interface: `gwas-exml`."""
 
 import argparse
 import os
@@ -8,19 +8,19 @@ import sys
 
 import pandas as pd
 
-from gwas_ml_pipeline import __version__
-from gwas_ml_pipeline.classification import Classifier_Benchmark_Class
-from gwas_ml_pipeline.feature_selection import Feature_Selector_Class
-from gwas_ml_pipeline.interpretability import Shap_Ranker_Class
-from gwas_ml_pipeline.pangenome_matrix import Pangenome_Matrix_Class
-from gwas_ml_pipeline.plots import (
+from gwas_exml import __version__
+from gwas_exml.classification import Classifier_Benchmark_Class
+from gwas_exml.feature_selection import Feature_Selector_Class
+from gwas_exml.interpretability import Shap_Ranker_Class
+from gwas_exml.pangenome_matrix import Pangenome_Matrix_Class
+from gwas_exml.plots import (
     plot_benchmark,
     plot_feature_importance,
     plot_feature_sweep,
     plot_shap_group_means,
     save_figure,
 )
-from gwas_ml_pipeline.roary_runner import Roary_Runner_Class
+from gwas_exml.roary_runner import Roary_Runner_Class
 
 
 def _parse_extra_args(raw_value):
@@ -282,7 +282,7 @@ def run_all(args):
 
 
 def run_check(args):
-    print(f"GWAS ML Pipeline {__version__}")
+    print(f"GWAS_eXML {__version__}")
     print(f"  python           : {sys.version.split()[0]}")
     roary_path = shutil.which("roary")
     print(f"  roary            : {roary_path or 'NOT FOUND (needed only for the roary stage)'}")
@@ -298,13 +298,13 @@ def run_check(args):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="gwas-ml-pipeline",
+        prog="gwas-exml",
         description=(
             "Pangenome machine-learning pipeline: Roary on BactSpadProk annotations, "
             "then a classifier benchmark and SHAP ranking over gene presence/absence."
         ),
     )
-    parser.add_argument("--version", action="version", version=f"gwas-ml-pipeline {__version__}")
+    parser.add_argument("--version", action="version", version=f"gwas-exml {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     check_parser = subparsers.add_parser("check", help="Report tool and library versions.")
@@ -316,19 +316,19 @@ def build_parser():
 
     matrix_parser = subparsers.add_parser("matrix", help="Build the labelled feature matrix only.")
     _add_matrix_args(matrix_parser)
-    matrix_parser.add_argument("-o", "--out-dir", default="gwas_ml_results", help="Output folder.")
+    matrix_parser.add_argument("-o", "--out-dir", default="gwas_exml_results", help="Output folder.")
     matrix_parser.set_defaults(func=run_matrix)
 
     train_parser = subparsers.add_parser("train", help="Rank features and benchmark classifiers.")
     _add_matrix_args(train_parser)
     _add_model_args(train_parser)
-    train_parser.add_argument("-o", "--out-dir", default="gwas_ml_results", help="Output folder.")
+    train_parser.add_argument("-o", "--out-dir", default="gwas_exml_results", help="Output folder.")
     train_parser.set_defaults(func=run_train)
 
     explain_parser = subparsers.add_parser("explain", help="Fit a tree model and rank clusters with SHAP.")
     _add_matrix_args(explain_parser)
     _add_model_args(explain_parser)
-    explain_parser.add_argument("-o", "--out-dir", default="gwas_ml_results", help="Output folder.")
+    explain_parser.add_argument("-o", "--out-dir", default="gwas_exml_results", help="Output folder.")
     explain_parser.set_defaults(func=run_explain)
 
     run_parser = subparsers.add_parser("run", help="Roary, then training, then SHAP, in one command.")
@@ -343,7 +343,7 @@ def build_parser():
     run_parser.add_argument("--min-fraction", type=float, default=0.05)
     run_parser.add_argument("--max-fraction", type=float, default=0.95)
     run_parser.add_argument("--feature-set", default="all", choices=["all", "named", "unnamed"])
-    run_parser.add_argument("-o", "--out-dir", default="gwas_ml_results", help="Output folder.")
+    run_parser.add_argument("-o", "--out-dir", default="gwas_exml_results", help="Output folder.")
     run_parser.set_defaults(func=run_all)
 
     return parser

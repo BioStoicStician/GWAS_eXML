@@ -12,5 +12,5 @@ venv/
 .ipynb_checkpoints/
 Prokka_Annotated_Files/
 Roary_Output*/
-gwas_ml_results/
+gwas_exml_results/
 examples/synthetic_data/

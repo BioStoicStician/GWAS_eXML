@@ -131,7 +131,7 @@ class Roary_Runner_Class:
         command_list = self._build_command(gff_files)
 
         print("=" * 85)
-        print("  GWAS_ML_PIPELINE :: ROARY PANGENOME")
+        print("  GWAS_eXML :: ROARY PANGENOME")
         print(f"  GFF Directory : {self.gff_dir}")
         print(f"  Genomes       : {len(gff_files)}")
         print(f"  Output Folder : {self.output_dir}")
@@ -149,7 +149,7 @@ class Roary_Runner_Class:
         if shutil.which("roary") is None:
             raise EnvironmentError(
                 "roary was not found on PATH. Activate the pipeline environment "
-                "(e.g. `conda activate gwas_ml_pipeline`) or install it with "
+                "(e.g. `conda activate gwas_exml`) or install it with "
                 "`conda install -c bioconda roary`."
             )
 

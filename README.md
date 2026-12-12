@@ -1,13 +1,13 @@
-# GWAS ML Pipeline — Pangenome Machine Learning for Bacterial Phenotypes
+# GWAS_eXML — Explainable Machine Learning for Bacterial Pangenome GWAS
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Pipeline](https://img.shields.io/badge/Pipeline-Roary%20%2B%20scikit--learn%20%2B%20SHAP-indigo.svg)](#workflow)
 [![Upstream](https://img.shields.io/badge/Upstream-BactSpadProk-brightgreen.svg)](https://github.com/BioStoicStician/BactSpadProk)
 
-**GWAS ML Pipeline** picks up where [BactSpadProk](https://github.com/BioStoicStician/BactSpadProk) stops. It takes a folder of Prokka annotations, runs **Roary** to build the pangenome, turns the gene presence/absence table into a labelled strain × gene matrix, benchmarks a panel of classifiers against a binary phenotype, and ranks the gene clusters behind those predictions with **SHAP**.
+**GWAS_eXML** picks up where [BactSpadProk](https://github.com/BioStoicStician/BactSpadProk) stops. It takes a folder of Prokka annotations, runs **Roary** to build the pangenome, turns the gene presence/absence table into a labelled strain × gene matrix, benchmarks a panel of classifiers against a binary phenotype, and ranks the gene clusters behind those predictions with **SHAP**.
 
-It is a machine-learning counterpart to a bacterial GWAS: instead of testing each gene for association one at a time, it fits models over the whole accessory genome and then asks each model which clusters it used.
+It is a machine-learning counterpart to a bacterial GWAS: instead of testing each gene for association one at a time, it fits models over the whole accessory genome and then asks each model which clusters it used. The **eXML** in the name is *explainable machine learning* — the SHAP stage is the point of the tool, not an appendix to it.
 
 > **Free to Use:** released under the [MIT License](LICENSE) for academic, clinical, or commercial use.
 
@@ -56,7 +56,7 @@ Roary comes from Bioconda, so a Conda environment is the straightforward route:
 ```bash
 # 1. Create and activate the environment (installs Roary)
 conda env create -f environment.yml
-conda activate gwas_ml_pipeline
+conda activate gwas_exml
 
 # 2. Install the CLI
 pip install -e .
@@ -65,7 +65,7 @@ pip install -e .
 pip install -e ".[boosting]"
 
 # 4. Verify the tools and libraries
-gwas-ml-pipeline check
+gwas-exml check
 ```
 
 The analysis stages need no Roary: with a `gene_presence_absence.csv` already in hand, `pip install -r requirements.txt` is enough.
@@ -94,7 +94,7 @@ Any binary column works. A two-value text column is encoded automatically; with 
 ### 1. The whole pipeline in one command
 
 ```bash
-gwas-ml-pipeline run \
+gwas-exml run \
   --base-path /path/to/my_genome_project \
   --labels /path/to/phenotypes.csv \
   --label-column phenotype \
@@ -108,14 +108,14 @@ gwas-ml-pipeline run \
 **Pangenome only** (Roary over the BactSpadProk annotations):
 
 ```bash
-gwas-ml-pipeline roary --base-path /path/to/my_genome_project --threads 16 --identity 95
-gwas-ml-pipeline roary --base-path /path/to/my_genome_project --dry-run   # preview the command
+gwas-exml roary --base-path /path/to/my_genome_project --threads 16 --identity 95
+gwas-exml roary --base-path /path/to/my_genome_project --dry-run   # preview the command
 ```
 
 **Feature matrix only:**
 
 ```bash
-gwas-ml-pipeline matrix \
+gwas-exml matrix \
   -r Roary_Output/gene_presence_absence.csv \
   -l phenotypes.csv \
   --min-fraction 0.05 --max-fraction 0.95 \
@@ -125,7 +125,7 @@ gwas-ml-pipeline matrix \
 **Ranking and benchmark:**
 
 ```bash
-gwas-ml-pipeline train \
+gwas-exml train \
   -r Roary_Output/gene_presence_absence.csv \
   -l phenotypes.csv \
   --selector consensus --top-features 20 --folds 5 --stack 3 \
@@ -135,7 +135,7 @@ gwas-ml-pipeline train \
 **SHAP ranking** (reuses `selected_features.csv` when `train` has already run):
 
 ```bash
-gwas-ml-pipeline explain \
+gwas-exml explain \
   -r Roary_Output/gene_presence_absence.csv \
   -l phenotypes.csv \
   --explain-model RandomForest \
@@ -162,7 +162,7 @@ Restrict the analysis to one feature block with `--feature-set named` or `--feat
 ## Python API
 
 ```python
-from gwas_ml_pipeline import (
+from gwas_exml import (
     Roary_Runner_Class, Pangenome_Matrix_Class,
     Feature_Selector_Class, Classifier_Benchmark_Class, Shap_Ranker_Class,
 )
@@ -285,8 +285,8 @@ in this tool reports every group on one class to avoid exactly that.
 ## Project Structure
 
 ```text
-GWAS_ML_PIPELINE/
-├── gwas_ml_pipeline/
+GWAS_eXML/
+├── gwas_exml/
 │   ├── __init__.py              # Package exports and version
 │   ├── roary_runner.py          # Roary_Runner_Class (Prokka GFFs -> pangenome)
 │   ├── pangenome_matrix.py      # Pangenome_Matrix_Class (Roary table -> labelled matrix)
@@ -294,7 +294,7 @@ GWAS_ML_PIPELINE/
 │   ├── classification.py        # Classifier_Benchmark_Class (out-of-fold scoring, stacking)
 │   ├── interpretability.py      # Shap_Ranker_Class (TreeExplainer, per-class contributions)
 │   ├── plots.py                 # Figures for each stage
-│   └── cli.py                   # Unified CLI (`gwas-ml-pipeline`)
+│   └── cli.py                   # Unified CLI (`gwas-exml`)
 ├── examples/
 │   ├── make_synthetic_roary.py  # Roary-shaped test data with a planted association
 │   └── run_pipeline.ipynb       # End-to-end walkthrough
