@@ -212,7 +212,7 @@ The notebook runs every stage and finishes by checking that the planted clusters
 
 ## Figures from the source analysis
 
-The figures below are saved outputs from `ML_pipeline_GWAS_v_2.ipynb`, the Colab notebook this tool was factored out of. It analysed 17 *Vibrio cholerae* isolates with a binary clinical severity grading, over four feature blocks: Roary accessory genes, and core-genome SNPs split by whether the gene carrying them was named, hypothetical, or unannotated. They record what the original run produced; the tool reports its own numbers on new data.
+The figures below come from `ML_pipeline_GWAS_v_2.ipynb`, the Colab notebook this tool was factored out of — all but the last are its saved outputs, unaltered. It analysed 51 *Vibrio cholerae* isolates — 17 of them graded clinically severe — over four feature blocks: Roary accessory genes, and core-genome SNPs split by whether the gene carrying them was named, hypothetical, or unannotated. They record what the original run produced; the tool reports its own numbers on new data.
 
 ### Accessory gene ranking
 
@@ -240,7 +240,7 @@ The three ensembles pick different winners from the same matrix. XGBoost concent
 |---|---|---|
 | ![XGBoost relative importance for SNPs in unannotated clusters](docs/unknown-gene-snps-xgboost.png) | ![Random forest relative importance for SNPs in unannotated clusters](docs/unknown-gene-snps-random-forest.png) | ![Extra trees relative importance for SNPs in unannotated clusters](docs/unknown-gene-snps-extra-trees.png) |
 
-Long ties at identical importance values run down these three SNP panels — many clusters split the isolates the same way, so the ensembles cannot tell them apart. With 17 isolates that is expected: the ranking separates a handful of leading features and then flattens, and the flat tail should not be read as an ordering.
+Long ties at identical importance values run down these three SNP panels — many clusters split the isolates the same way, so the ensembles cannot tell them apart. With 51 isolates and a 34/17 class split that is expected: the ranking separates a handful of leading features and then flattens, and the flat tail should not be read as an ordering.
 
 ### Classifier benchmark
 
@@ -248,7 +248,27 @@ Long ties at identical importance values run down these three SNP panels — man
 
 Metrics for the six best models on the combined feature set, with a stacked ensemble over an ElasticNet meta-learner. Random forest, extra trees and the stack land together at roughly 94% accuracy and 94% F1; the boosted models sit three to six points lower. Note the y-axis starts at 80%, which stretches a six-point spread across the whole panel.
 
-**Read these numbers as a record of the original run, not as a benchmark.** They come from 17 isolates with feature selection performed on the full matrix, and the stacked model is built from the same probabilities it is scored against. This tool's `evaluate()` scores out-of-fold instead, which is why its numbers on the same kind of data will be lower and more honest.
+**Read these numbers as a record of the original run, not as a benchmark.** They come from 51 isolates with feature selection performed on the full matrix, and the stacked model is built from the same probabilities it is scored against. This tool's `evaluate()` scores out-of-fold instead, which is why its numbers on the same kind of data will be lower and more honest.
+
+### SHAP contributions by sequence group
+
+![Grouped bar chart of mean SHAP contribution for seven clusters across three strain groups](docs/shap-group-contributions.png)
+
+The last stage of the notebook fitted a random forest on the seven clusters a genetic
+algorithm had selected, explained it with `shap.TreeExplainer`, and averaged the
+contributions within three groups of strains: the non-severe isolates, and the severe
+isolates split by the sign of their contribution on `group_14_875178_G_*,T`. That split is
+what the figure is for — the severe isolates do not form one block. For the majority
+(green), `cobS_2_309020_T_C,*` and `group_122_818914_C_T,*` carry nearly all the signal
+and `group_14` pushes against severity; for the minority (grey) `group_14` is the largest
+positive contributor and `cobS_2` almost drops out. Two routes to the same call.
+
+Two caveats on this panel specifically. The notebook plotted it with Plotly, which stores
+no image, so it is redrawn here from the values its cells printed rather than copied from
+a saved output. And the red series is the mean contribution toward the *non-severe* class
+while the other two are toward *severe*, so the red bars are sign-flipped relative to the
+rest; read each series against its own class, not across them. `Shap_Ranker_Class.group_means()`
+in this tool reports every group on one class to avoid exactly that.
 
 ---
 
