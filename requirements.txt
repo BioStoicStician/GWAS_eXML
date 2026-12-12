@@ -1,0 +1,8 @@
+numpy
+pandas
+scikit-learn
+matplotlib
+shap>=0.46
+xgboost
+ipykernel
+jupyter

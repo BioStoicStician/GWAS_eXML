@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.env
+.DS_Store
+*:Zone.Identifier
+.ipynb_checkpoints/
+Prokka_Annotated_Files/
+Roary_Output*/
+gwas_ml_results/
+examples/synthetic_data/
